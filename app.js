@@ -301,7 +301,10 @@ function setView(v){
   $('nextMonth').classList.toggle('hidden', v!=='month');
   $('viewKidsBtn').classList.toggle('active', v==='kids');
   $('kidsView').classList.toggle('hidden', v!=='kids');
-  document.querySelector('.monthnav').classList.toggle('hidden', v==='kids');
+  document.querySelector('.monthnav').classList.toggle('hidden', v==='kids' || v==='admin');
+  $('viewAdminBtn').classList.toggle('active', v==='admin');
+  $('adminView').classList.toggle('hidden', v!=='admin');
+  if(v==='admin') return;
   if(v==='kids'){ renderKids(); return; }
   const now = new Date();
   const isNow = viewMonth.getFullYear()===now.getFullYear() && viewMonth.getMonth()===now.getMonth();
@@ -314,6 +317,7 @@ function setView(v){
 }
 
 function refreshViews(){
+  if(currentView==='admin') return;
   if(currentView==='kids'){ renderKids(); return; }
   if(currentView==='year') renderYearGrid();
   else { const cal = $('calendar'), top = cal.scrollTop; renderCalendar(); cal.scrollTop = top; }
@@ -586,6 +590,8 @@ $('yearGrid').addEventListener('scroll', onYearScroll, { passive:true });
 $('viewMonthBtn').addEventListener('click', ()=>setView('month'));
 $('viewYearBtn').addEventListener('click', ()=>setView('year'));
 $('viewKidsBtn').addEventListener('click', ()=>setView('kids'));
+// Nog eens op Admin tikken brengt je terug naar de kalender.
+$('viewAdminBtn').addEventListener('click', ()=>setView(currentView==='admin' ? 'year' : 'admin'));
 $('kidsView').addEventListener('click', onKidsClick);
 $('btnPeople').addEventListener('click', openPeopleSheet);
 $('btnVacation').addEventListener('click', openVacationSheet);
