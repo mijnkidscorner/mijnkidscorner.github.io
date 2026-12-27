@@ -60,7 +60,7 @@ async function loadSchedule(){
 }
 
 function loadAll(){
-  return Promise.all([loadPeople(), loadPickups(), loadVacations(), loadSchedule(), loadKids()]);
+  return Promise.all([loadPeople(), loadPickups(), loadVacations(), loadSchedule(), loadKids(), loadEvents()]);
 }
 
 // De familiecode zit in de gedeelde link (#code=...) en wordt daarna op het toestel onthouden.
@@ -152,8 +152,10 @@ function renderCalendar(){
     const vac = vacations[key];
     const pk = pickups[key];
     const hobs = hobbiesOn(key);
+    const evs = eventsOn(key);
+    const extra = eventLines(evs) + hobbyLines(hobs);
     const isWeekend = dow === 0 || dow === 6;
-    const isEmptyWeekend = isWeekend && !vac && !pk && !hobs.length;
+    const isEmptyWeekend = isWeekend && !vac && !pk && !extra;
     const dayKey = DAYKEYS[dow];
     const schoolTime = dayKey ? (schedule[dayKey] || '') : '';
 
@@ -165,19 +167,19 @@ function renderCalendar(){
     let inner = '';
     const assign = pk ? `<div class="assign"><span class="dot" style="background:${pk.color||'#999'}"></span><span class="name">${escapeHtml(pk.personName)}</span></div>${pk.note ? `<div class="placeholder">${escapeHtml(pk.note)}</div>` : ''}` : '';
     if(vac){
-      inner = `<div class="dayinfo"><div class="vlabel">${escapeHtml(vac.label || 'Vakantie / vrije dag')}</div>${assign}${hobbyLines(hobs)}</div><div class="arrow">›</div>`;
+      inner = `<div class="dayinfo"><div class="vlabel">${escapeHtml(vac.label || 'Vakantie / vrije dag')}</div>${assign}${extra}</div><div class="arrow">›</div>`;
     } else if(isEmptyWeekend){
       inner = `<div class="dayinfo"><span class="placeholder">—</span></div>`;
     } else if(isWeekend){
-      inner = `<div class="dayinfo">${assign}${hobbyLines(hobs)}</div><div class="arrow">›</div>`;
+      inner = `<div class="dayinfo">${assign}${extra}</div><div class="arrow">›</div>`;
     } else {
       inner = `<div class="dayinfo">
         <div class="daytime">${escapeHtml(schoolTime)}</div>
-        ${assign || `<div class="placeholder">Nog niet ingepland</div>`}${hobbyLines(hobs)}
+        ${assign || `<div class="placeholder">Nog niet ingepland</div>`}${extra}
       </div><div class="arrow">›</div>`;
     }
 
-    weekHtml += `<button type="button" class="${rowClass}" data-date="${key}" ${isEmptyWeekend ? 'data-nodetail="1"' : ''}>
+    weekHtml += `<button type="button" class="${rowClass}" data-date="${key}">
       <div class="daynum"><b>${d}</b><span>${WEEKDAY_SHORT[dow]}</span></div>
       ${inner}
     </button>`;
@@ -190,7 +192,6 @@ function renderCalendar(){
   cal.querySelectorAll('.day').forEach(btn => {
     btn.addEventListener('click', () => {
       const key = btn.getAttribute('data-date');
-      if(btn.hasAttribute('data-nodetail')) return;
       openDaySheet(key);
     });
   });
@@ -225,7 +226,7 @@ function renderYearGrid(){
         if(i > 0) cls += ' mleft';
         monthLabel = d.toLocaleDateString('nl-BE',{month:'short'}).replace('.','') + '<br>' + d.getFullYear();
       }
-      cells += `<td class="${cls}" data-date="${key}"${style}><span class="ynum">${d.getDate()}</span><span class="ydotrow">${pk ? `<span class="ydot" style="background:${pk.color}"></span>` : ''}${hobbyDots(hobbiesOn(key))}</span></td>`;
+      cells += `<td class="${cls}" data-date="${key}"${style}><span class="ynum">${d.getDate()}</span><span class="ydotrow">${pk ? `<span class="ydot" style="background:${pk.color}"></span>` : ''}${dayDots(eventsOn(key), hobbiesOn(key))}</span></td>`;
       d.setDate(d.getDate()+1);
     }
     html += `<tr data-week="${monday}"><td class="monthcell">${monthLabel}</td>${cells}</tr>`;
@@ -249,7 +250,6 @@ function onYearClick(e){
   if(!td) return;
   const key = td.getAttribute('data-date');
   if(e.target.closest('.yhobs')){ openHobbyInfo(key); return; }
-  if(td.classList.contains('weekend') && !pickups[key] && !hobbiesOn(key).length) return;
   openDaySheet(key);
 }
 
@@ -349,7 +349,7 @@ function openDaySheet(key){ if(!configured){ toast('Nog niet verbonden.'); retur
     <div class="closebar"><span></span></div>
     <h2>${escapeHtml(niceDate)}</h2>
     <p class="sub">${escapeHtml(schoolTime)}${vac ? ' · <button class="mini" id="btnEditVac">vrije dag aanpassen</button>' : ''}</p>
-    ${hobbyLines(hobbiesOn(key))}
+    ${eventRows(eventsOn(key))}${hobbyLines(hobbiesOn(key))}
     ${pk ? `<div class="current-assign">
         <div class="who"><span class="dot" style="background:${pk.color||'#999'}"></span>${escapeHtml(pk.personName)}</div>
         <button class="mini" id="btnClearPickup">verwijderen</button>
@@ -374,6 +374,7 @@ function openDaySheet(key){ if(!configured){ toast('Nog niet verbonden.'); retur
       <button class="btn ghost" id="btnCancelDay">Sluiten</button>
       <button class="btn primary" id="btnSaveCustom">Opslaan</button>
     </div>
+    <button type="button" class="btn ghost addevent" id="btnAddEvent">+ Kids-event toevoegen</button>
   `;
 
   const grid = $('peoplePickGrid');
@@ -389,6 +390,8 @@ function openDaySheet(key){ if(!configured){ toast('Nog niet verbonden.'); retur
     });
   });
 
+  bindEventRows('daySheet', key);
+  $('btnAddEvent').addEventListener('click', ()=>{ closeSheet('daySheetBackdrop'); openEventSheet(key, null); });
   if(vac) $('btnEditVac').addEventListener('click', ()=>{ closeSheet('daySheetBackdrop'); openVacationEdit(key, vac); });
   $('btnCancelDay').addEventListener('click', ()=>closeSheet('daySheetBackdrop'));
   if($('btnClearPickup')) $('btnClearPickup').addEventListener('click', ()=>clearPickup(key));
@@ -603,7 +606,7 @@ $('kidsView').addEventListener('click', onKidsClick);
 $('btnPeople').addEventListener('click', openPeopleSheet);
 $('btnVacation').addEventListener('click', openVacationSheet);
 $('btnSchedule').addEventListener('click', openScheduleSheet);
-['daySheetBackdrop','peopleSheetBackdrop','vacationSheetBackdrop','scheduleSheetBackdrop','kidSheetBackdrop','hobbySheetBackdrop'].forEach(id=>{
+['daySheetBackdrop','peopleSheetBackdrop','vacationSheetBackdrop','scheduleSheetBackdrop','kidSheetBackdrop','hobbySheetBackdrop','eventSheetBackdrop'].forEach(id=>{
   $(id).addEventListener('click', (e)=>{ if(e.target.id===id) closeSheet(id); });
 });
 

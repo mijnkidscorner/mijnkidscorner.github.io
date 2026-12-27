@@ -82,9 +82,10 @@ function hobbyLines(list){
   }).join('');
 }
 
-// Een grijs bolletje per hobby in het jaaroverzicht. Het tikvlak is groter dan de bolletjes zelf.
-function hobbyDots(list){
-  return list.length ? `<span class="yhobs">${'<span class="yhob"></span>'.repeat(list.length)}</span>` : '';
+// Een grijs bolletje per hobby en een donkerder bolletje per event. Het tikvlak is groter dan de bolletjes zelf.
+function dayDots(events, hobs){
+  if(!events.length && !hobs.length) return '';
+  return `<span class="yhobs">${'<span class="yhob yev"></span>'.repeat(events.length)}${'<span class="yhob"></span>'.repeat(hobs.length)}</span>`;
 }
 
 const hobbyDays = h => (h.days||[]).slice().sort((a,b)=>a-b).map(d => HOBBY_DAYS[d]).join(', ');
@@ -94,17 +95,18 @@ function hobbyPeriod(h){
   return h.from_date ? `vanaf ${showDate(h.from_date)}` : h.to_date ? `tot ${showDate(h.to_date)}` : '';
 }
 
-// Popup met de hobby's van een dag
+// Popup met de events en hobby's van een dag
 function openHobbyInfo(key){
   const date = new Date(key+'T00:00:00').toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
   $('hobbySheet').innerHTML = `
     <h2>${escapeHtml(date)}</h2>
-    ${hobbiesOn(key).map(h => `<div class="hobinfo"><b>${escapeHtml(hobbyLabel(h))}</b>
+    ${eventRows(eventsOn(key))}${hobbiesOn(key).map(h => `<div class="hobinfo"><b>${escapeHtml(hobbyLabel(h))}</b>
       ${[hobbyTime(h), hobbyDays(h) && 'Elke ' + hobbyDays(h), hobbyPeriod(h), h.note].filter(Boolean).map(t => `<span>${escapeHtml(t)}</span>`).join('')}</div>`).join('')}
     <div class="rowbtns">
       <button type="button" class="btn ghost" id="hobbyInfoClose">Sluiten</button>
       <button type="button" class="btn primary" id="hobbyInfoPlan">Ophaling inplannen</button>
     </div>`;
+  bindEventRows('hobbySheet', key);
   $('hobbyInfoClose').addEventListener('click', ()=>closeSheet('hobbySheetBackdrop'));
   $('hobbyInfoPlan').addEventListener('click', ()=>{ closeSheet('hobbySheetBackdrop'); openDaySheet(key); });
   openSheetEl('hobbySheetBackdrop');
