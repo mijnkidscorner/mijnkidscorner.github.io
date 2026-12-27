@@ -18,12 +18,12 @@
   :root{
     --bg:#faf7f2; --card:#ffffff; --ink:#2b2520; --sub:#8a7f72;
     --line:#ece4d8; --accent:#e8763c; --accent-ink:#ffffff;
-    --vacation-tint:#e4e4e4; --vacation-tint2:#cfcfcf; --today-tint:#f4a3a0; --today-tint2:#e5635e; --shadow:0 2px 10px rgba(60,40,10,.06);
+    --vacation-tint:#f0f0f0; --month-line:#bdbdbd; --today-tint:#f4a3a0; --today-tint2:#e5635e; --shadow:0 2px 10px rgba(60,40,10,.06);
     --radius:16px; --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
   }
   @media (prefers-color-scheme: dark){
     :root{ --bg:#1c1814; --card:#272019; --ink:#f1ece3; --sub:#b8ac9c;
-      --line:#3a3127; --accent:#f08a4b; --accent-ink:#1c1814; --vacation-tint:#3d3d3d; --vacation-tint2:#4d4d4d; --today-tint:#a83a36; --today-tint2:#7f2623; --shadow:0 2px 12px rgba(0,0,0,.35); }
+      --line:#3a3127; --accent:#f08a4b; --accent-ink:#1c1814; --vacation-tint:#393939; --month-line:#6e6e6e; --today-tint:#a83a36; --today-tint2:#7f2623; --shadow:0 2px 12px rgba(0,0,0,.35); }
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:'Quicksand',system-ui,sans-serif;
@@ -56,7 +56,7 @@
     background:none;border-left:none;border-right:none;border-top:none;width:100%;text-align:left;font-family:inherit;color:var(--ink)}
   .day:last-child{border-bottom:none}
   .day.weekend{opacity:.55;cursor:default}
-  .day.vacation{background:repeating-linear-gradient(45deg,var(--vacation-tint),var(--vacation-tint) 7px,var(--vacation-tint2) 7px,var(--vacation-tint2) 14px);opacity:1}
+  .day.vacation{background:var(--vacation-tint);opacity:1}
   .day.today{background:repeating-linear-gradient(45deg,var(--today-tint),var(--today-tint) 7px,var(--today-tint2) 7px,var(--today-tint2) 14px);opacity:1}
   .day.today *{color:var(--ink)}
   .daynum{width:40px;flex:none;text-align:center}
@@ -112,9 +112,9 @@
   .yeartable th{padding:5px 2px;font-size:.6rem;color:var(--sub);font-weight:700;text-transform:uppercase;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2;background:var(--card)}
   .yeartable td{border:solid var(--line);border-width:0 1px 1px 0;text-align:center;padding:0 1px;height:34px;line-height:1.15;position:relative;vertical-align:middle;color:var(--ink)}
   .yeartable td.ycell{cursor:pointer}
-  .yeartable td.mtop{border-top:2px solid var(--sub)}
-  .yeartable td.mleft{border-left:2px solid var(--sub)}
-  .yeartable td.vac{background:repeating-linear-gradient(45deg,var(--vacation-tint),var(--vacation-tint) 4px,var(--vacation-tint2) 4px,var(--vacation-tint2) 8px)}
+  .yeartable td.mtop{border-top:1px solid var(--month-line)}
+  .yeartable td.mleft{border-left:1px solid var(--month-line)}
+  .yeartable td.vac{background:var(--vacation-tint)}
   .yeartable td.weekend{background:var(--bg)}
   .yeartable td.today{background:repeating-linear-gradient(45deg,var(--today-tint),var(--today-tint) 4px,var(--today-tint2) 4px,var(--today-tint2) 8px)}
   .yeartable td.today .ynum{font-weight:700}
