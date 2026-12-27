@@ -140,9 +140,15 @@
   .kidcard{background:var(--card);border:1px solid var(--line);border-left:4px solid;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
   .kidhead{display:flex;align-items:center;gap:12px}
   .kidhead h2{font-size:1.05rem;margin:0}
+  .kidavatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .kidavatar.big{width:84px;height:84px;font-size:1.8rem;cursor:default}
+  .photorow{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .photobtn{display:block;padding:11px 16px;text-align:center}
+  .photorow .mini{padding:8px 0 0}
+  .photorow input{position:absolute;width:1px;height:1px;opacity:0}
   .kidname{flex:1;min-width:0}
   .kidhead .mini{padding:8px 0}
-  .kidavatar{width:40px;height:40px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .kidavatar{width:52px;height:52px;border:none;padding:0;overflow:hidden;font-family:inherit;font-size:1.1rem;cursor:pointer;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
   .kidinfo{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;margin:10px 0 0}
   .hobrow{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:8px;font-family:inherit;color:var(--ink);cursor:pointer}
   .hobrow b{display:block;font-size:.88rem}
@@ -204,8 +210,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="config.js?v=4"></script>
-<script src="kids.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="kids.js?v=9"></script>
+<script src="app.js?v=9"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));

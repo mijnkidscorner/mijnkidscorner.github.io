@@ -2,6 +2,7 @@
 
 let kids = [];
 let hobbies = [];
+let photos = {}; // kind-id -> { version, data }
 const HOBBY_DAYS = ['','ma','di','wo','do','vr','za','zo'];
 
 async function loadKids(){
@@ -14,6 +15,46 @@ async function loadKids(){
   hobbies = h.data || [];
   renderLegend();
   refreshViews();
+  await loadPhotos();
+}
+
+// Foto's staan in een eigen tabel, zodat het verversen om de 30 s alleen nieuwe foto's ophaalt.
+async function loadPhotos(){
+  const { data, error } = await supa.from('kidscorner_photos').select('kid_id,version');
+  if(error){ console.error(error); return; }
+  const known = Object.fromEntries(data.map(p => [p.kid_id, p.version]));
+  const changed = data.filter(p => !photos[p.kid_id] || photos[p.kid_id].version !== p.version).map(p => p.kid_id);
+  const gone = Object.keys(photos).filter(id => !(id in known));
+  if(!changed.length && !gone.length) return;
+  gone.forEach(id => delete photos[id]);
+  if(changed.length){
+    const r = await supa.from('kidscorner_photos').select('*').in('kid_id', changed);
+    if(r.error){ console.error(r.error); return; }
+    r.data.forEach(p => { photos[p.kid_id] = { version: p.version, data: p.data }; });
+  }
+  refreshViews();
+}
+
+// Bijsnijden tot een vierkant van 480 px. De nieuwe JPEG bevat geen locatie of andere gegevens van de telefoon.
+async function shrinkPhoto(file){
+  const url = URL.createObjectURL(file);
+  try{
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    const c = document.createElement('canvas');
+    c.width = c.height = 480;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, 480, 480);
+    g.drawImage(img, (img.naturalWidth-side)/2, (img.naturalHeight-side)/2, side, side, 0, 0, 480, 480);
+    return c.toDataURL('image/jpeg', .82);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+function avatarInner(name, data){
+  return data && data.startsWith('data:image/jpeg;base64,') ? `<img src="${escapeHtml(data)}" alt="">` : escapeHtml((name||'?').charAt(0));
 }
 
 const kidById = id => kids.find(k => k.id === id);
@@ -84,7 +125,7 @@ function renderKids(){
     const own = hobbies.filter(h => h.kid_id === k.id);
     return `<section class="kidcard" style="border-left-color:${escapeHtml(k.color)}">
       <div class="kidhead">
-        <span class="kidavatar" style="background:${escapeHtml(k.color)}">${escapeHtml((k.name||'?').charAt(0))}</span>
+        <button type="button" class="kidavatar" data-kid="${escapeHtml(k.id)}" aria-label="Foto van ${escapeHtml(k.name)}" style="background:${escapeHtml(k.color)}">${avatarInner(k.name, photos[k.id] && photos[k.id].data)}</button>
         <div class="kidname"><h2>${escapeHtml(k.name)}</h2>${facts ? `<p class="sub">${escapeHtml(facts)}</p>` : ''}</div>
         <button type="button" class="mini" data-kid="${escapeHtml(k.id)}">aanpassen</button>
       </div>
@@ -133,10 +174,18 @@ async function finishKid(request, message){
 function openKidSheet(id){
   const k = kidById(id) || { name:'', color: PALETTE[(kids.length*3+2) % PALETTE.length] };
   let color = k.color;
+  const oldPhoto = (id && photos[id] && photos[id].data) || null;
+  let photo = oldPhoto;
   $('kidSheet').innerHTML = `
     <div class="closebar"><span></span></div>
     <h2>${id ? escapeHtml(k.name) : 'Kind toevoegen'}</h2>
     <p class="sub">Zichtbaar voor iedereen met de familiecode.</p>
+    <div class="photorow">
+      <span class="kidavatar big" id="kidPhoto"></span>
+      <div><label class="btn ghost photobtn" for="kidPhotoFile" id="kidPhotoLabel"></label>
+        <button type="button" class="mini" id="kidPhotoRemove">foto wissen</button></div>
+      <input type="file" id="kidPhotoFile" accept="image/*">
+    </div>
     <div class="field"><label for="kidName">Naam</label><input type="text" id="kidName" value="${escapeHtml(k.name)}"></div>
     <div class="field"><label for="kidBirth">Geboortedatum</label><input type="date" id="kidBirth" value="${escapeHtml(k.birthdate||'')}"></div>
     <div class="field"><label for="kidClass">Klas en juf of meester</label><input type="text" id="kidClass" value="${escapeHtml(k.class||'')}"></div>
@@ -144,18 +193,41 @@ function openKidSheet(id){
     <div class="field"><label>Kleur</label><div class="swatches" id="kidSwatches">${PALETTE.map(c=>`<span class="swatch ${c===color?'sel':''}" data-color="${c}" style="background:${c}"></span>`).join('')}</div></div>
     <div class="rowbtns"><button class="btn ghost" id="kidClose">Sluiten</button><button class="btn primary" id="kidSave">Opslaan</button></div>
     ${id ? '<div class="rowbtns"><button class="btn ghost" id="kidDelete">Kind verwijderen</button></div>' : ''}`;
+  const showPhoto = () => {
+    $('kidPhoto').innerHTML = avatarInner(k.name, photo);
+    $('kidPhoto').style.background = color;
+    $('kidPhotoLabel').textContent = photo ? '📷 Andere foto' : '📷 Foto toevoegen';
+    $('kidPhotoRemove').classList.toggle('hidden', !photo);
+  };
+  showPhoto();
+  $('kidPhotoFile').addEventListener('change', async e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    try{ photo = await shrinkPhoto(file); showPhoto(); }
+    catch(err){ console.error(err); toast('Deze foto kan niet geopend worden. Kies een andere.'); }
+    e.target.value = '';
+  });
+  $('kidPhotoRemove').addEventListener('click', ()=>{ photo = null; showPhoto(); });
   $('kidSwatches').addEventListener('click', e=>{
     const c = e.target.getAttribute('data-color');
     if(!c) return;
     color = c;
+    $('kidPhoto').style.background = c;
     $('kidSwatches').querySelectorAll('.swatch').forEach(s=>s.classList.toggle('sel', s===e.target));
   });
   $('kidClose').addEventListener('click', ()=>closeSheet('kidSheetBackdrop'));
   $('kidSave').addEventListener('click', ()=>{
     const name = $('kidName').value.trim();
     if(!name){ toast('Vul een naam in.'); return; }
-    finishKid(supa.from('kidscorner_kids').upsert({ id: id || newId('k_'), name, color, sort: id ? k.sort : kids.length + 1,
-      birthdate: $('kidBirth').value || null, class: $('kidClass').value.trim() || null, info: $('kidInfo').value.trim() || null }), 'Opgeslagen.');
+    const kidId = id || newId('k_');
+    const saveKid = async () => {
+      const r = await supa.from('kidscorner_kids').upsert({ id: kidId, name, color, sort: id ? k.sort : kids.length + 1,
+      birthdate: $('kidBirth').value || null, class: $('kidClass').value.trim() || null, info: $('kidInfo').value.trim() || null });
+      if(r.error || photo === oldPhoto) return r;
+      const table = supa.from('kidscorner_photos');
+      return photo ? table.upsert({ kid_id: kidId, data: photo, version: newId('') }) : table.delete().eq('kid_id', kidId);
+    };
+    finishKid(saveKid(), 'Opgeslagen.');
   });
   if(id) armDelete($('kidDelete'), "Zeker? Ook de hobby's worden gewist", ()=>finishKid(supa.from('kidscorner_kids').delete().eq('id', id), 'Verwijderd.'));
   openSheetEl('kidSheetBackdrop');
