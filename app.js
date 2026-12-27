@@ -197,6 +197,8 @@ function renderCalendar(){
   });
 }
 
+const shortMonth = d => d.toLocaleDateString('nl-BE',{month:'short'}).replace('.','');
+
 function renderYearGrid(){
   const grid = $('yearGrid');
   const today = fmt(new Date());
@@ -209,8 +211,10 @@ function renderYearGrid(){
 
   while(d <= end){
     let cells = '';
-    let monthLabel = '';
     const monday = fmt(d);
+    // Maand en jaar staan bij de eerste week die in de nieuwe maand begint, onder de doorgetrokken maandlijn.
+    const newMonth = d.getDate() <= 7;
+    const monthLabel = newMonth ? shortMonth(d) + '<br>' + d.getFullYear() : '';
     for(let i=0;i<7;i++){
       const key = fmt(d);
       const vac = vacations[key];
@@ -222,14 +226,11 @@ function renderYearGrid(){
       if(key === today) cls += ' today';
       else if(pk && !vac) style = ` style="background:${pk.color}22"`;
       if(d.getDate() <= 7) cls += ' mtop';
-      if(d.getDate() === 1){
-        if(i > 0) cls += ' mleft';
-        monthLabel = d.toLocaleDateString('nl-BE',{month:'short'}).replace('.','') + '<br>' + d.getFullYear();
-      }
-      cells += `<td class="${cls}" data-date="${key}"${style}><span class="ynum">${d.getDate()}</span><span class="ydotrow">${pk ? `<span class="ydot" style="background:${pk.color}"></span>` : ''}${dayDots(eventsOn(key), hobbiesOn(key))}</span></td>`;
+      if(d.getDate() === 1 && i > 0) cls += ' mleft';
+      cells += `<td class="${cls}" data-date="${key}"${style}><span class="ynum">${d.getDate()}${d.getDate() === 1 ? ' ' + shortMonth(d) : ''}</span><span class="ydotrow">${pk ? `<span class="ydot" style="background:${pk.color}"></span>` : ''}${dayDots(eventsOn(key), hobbiesOn(key))}</span></td>`;
       d.setDate(d.getDate()+1);
     }
-    html += `<tr data-week="${monday}"><td class="monthcell">${monthLabel}</td>${cells}</tr>`;
+    html += `<tr data-week="${monday}"><td class="monthcell${newMonth ? ' mtop' : ''}">${monthLabel}</td>${cells}</tr>`;
   }
   html += '</tbody></table>';
   if(html === renderYearGrid.last) return;
