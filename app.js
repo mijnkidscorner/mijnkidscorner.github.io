@@ -348,6 +348,7 @@ function openDaySheet(key){ if(!configured){ toast('Nog niet verbonden.'); retur
   sheet.innerHTML = `
     <div class="closebar"><span></span></div>
     <h2>${escapeHtml(niceDate)}</h2>
+    ${dayTabs('pickup')}
     <p class="sub">${escapeHtml(schoolTime)}${vac ? ' · <button class="mini" id="btnEditVac">vrije dag aanpassen</button>' : ''}</p>
     ${eventRows(eventsOn(key))}${hobbyLines(hobbiesOn(key))}
     ${pk ? `<div class="current-assign">
@@ -374,7 +375,6 @@ function openDaySheet(key){ if(!configured){ toast('Nog niet verbonden.'); retur
       <button class="btn ghost" id="btnCancelDay">Sluiten</button>
       <button class="btn primary" id="btnSaveCustom">Opslaan</button>
     </div>
-    <button type="button" class="btn ghost addevent" id="btnAddEvent">+ Kids-event toevoegen</button>
   `;
 
   const grid = $('peoplePickGrid');
@@ -391,7 +391,7 @@ function openDaySheet(key){ if(!configured){ toast('Nog niet verbonden.'); retur
   });
 
   bindEventRows('daySheet', key);
-  $('btnAddEvent').addEventListener('click', ()=>{ closeSheet('daySheetBackdrop'); openEventSheet(key, null); });
+  bindDayTabs('daySheet', key);
   if(vac) $('btnEditVac').addEventListener('click', ()=>{ closeSheet('daySheetBackdrop'); openVacationEdit(key, vac); });
   $('btnCancelDay').addEventListener('click', ()=>closeSheet('daySheetBackdrop'));
   if($('btnClearPickup')) $('btnClearPickup').addEventListener('click', ()=>clearPickup(key));
