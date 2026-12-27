@@ -223,7 +223,7 @@ function renderYearGrid(){
       if(d.getDate() <= 7) cls += ' mtop';
       if(d.getDate() === 1){
         if(i > 0) cls += ' mleft';
-        monthLabel = d.toLocaleDateString('nl-BE',{month:'short'}).replace('.','') + (d.getMonth()===0 ? '<br>' + d.getFullYear() : '');
+        monthLabel = d.toLocaleDateString('nl-BE',{month:'short'}).replace('.','') + '<br>' + d.getFullYear();
       }
       cells += `<td class="${cls}" data-date="${key}"${style}><span class="ynum">${d.getDate()}</span>${pk ? `<span class="ydotrow"><span class="ydot" style="background:${pk.color}"></span></span>` : ''}${hobbyTiny(hobbiesOn(key))}</td>`;
       d.setDate(d.getDate()+1);
