@@ -41,9 +41,32 @@ function hobbyLines(list){
   }).join('');
 }
 
-// Heel kleine grijze tekst onder een dag in het jaaroverzicht
-function hobbyTiny(list){
-  return list.map(h => `<span class="yhob">${escapeHtml(hobbyLabel(h))}</span>`).join('');
+// Een grijs bolletje per hobby in het jaaroverzicht. Het tikvlak is groter dan de bolletjes zelf.
+function hobbyDots(list){
+  return list.length ? `<span class="yhobs">${'<span class="yhob"></span>'.repeat(list.length)}</span>` : '';
+}
+
+const hobbyDays = h => (h.days||[]).slice().sort((a,b)=>a-b).map(d => HOBBY_DAYS[d]).join(', ');
+
+function hobbyPeriod(h){
+  if(h.from_date && h.to_date) return `${showDate(h.from_date)} tot ${showDate(h.to_date)}`;
+  return h.from_date ? `vanaf ${showDate(h.from_date)}` : h.to_date ? `tot ${showDate(h.to_date)}` : '';
+}
+
+// Popup met de hobby's van een dag
+function openHobbyInfo(key){
+  const date = new Date(key+'T00:00:00').toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
+  $('hobbySheet').innerHTML = `
+    <h2>${escapeHtml(date)}</h2>
+    ${hobbiesOn(key).map(h => `<div class="hobinfo"><b>${escapeHtml(hobbyLabel(h))}</b>
+      ${[hobbyTime(h), hobbyDays(h) && 'Elke ' + hobbyDays(h), hobbyPeriod(h), h.note].filter(Boolean).map(t => `<span>${escapeHtml(t)}</span>`).join('')}</div>`).join('')}
+    <div class="rowbtns">
+      <button type="button" class="btn ghost" id="hobbyInfoClose">Sluiten</button>
+      <button type="button" class="btn primary" id="hobbyInfoPlan">Ophaling inplannen</button>
+    </div>`;
+  $('hobbyInfoClose').addEventListener('click', ()=>closeSheet('hobbySheetBackdrop'));
+  $('hobbyInfoPlan').addEventListener('click', ()=>{ closeSheet('hobbySheetBackdrop'); openDaySheet(key); });
+  openSheetEl('hobbySheetBackdrop');
 }
 
 // ---------- pagina ----------
@@ -67,8 +90,7 @@ function renderKids(){
       </div>
       ${k.info ? `<p class="kidinfo">${escapeHtml(k.info)}</p>` : ''}
       ${own.map(h => {
-        const days = (h.days||[]).slice().sort((a,b)=>a-b).map(d => HOBBY_DAYS[d]).join(', ');
-        const period = h.from_date && h.to_date ? `${showDate(h.from_date)} tot ${showDate(h.to_date)}` : h.from_date ? `vanaf ${showDate(h.from_date)}` : h.to_date ? `tot ${showDate(h.to_date)}` : '';
+        const days = hobbyDays(h), period = hobbyPeriod(h);
         return `<button type="button" class="hobrow" data-hobby="${escapeHtml(h.id)}" data-of="${escapeHtml(k.id)}">
           <b>${escapeHtml(h.name)}</b><span>${escapeHtml([days, hobbyTime(h)].filter(Boolean).join(' · '))}</span>
           ${period ? `<span>${escapeHtml(period)}</span>` : ''}${h.note ? `<span>${escapeHtml(h.note)}</span>` : ''}</button>`;

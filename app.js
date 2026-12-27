@@ -225,7 +225,7 @@ function renderYearGrid(){
         if(i > 0) cls += ' mleft';
         monthLabel = d.toLocaleDateString('nl-BE',{month:'short'}).replace('.','') + '<br>' + d.getFullYear();
       }
-      cells += `<td class="${cls}" data-date="${key}"${style}><span class="ynum">${d.getDate()}</span>${pk ? `<span class="ydotrow"><span class="ydot" style="background:${pk.color}"></span></span>` : ''}${hobbyTiny(hobbiesOn(key))}</td>`;
+      cells += `<td class="${cls}" data-date="${key}"${style}><span class="ynum">${d.getDate()}</span><span class="ydotrow">${pk ? `<span class="ydot" style="background:${pk.color}"></span>` : ''}${hobbyDots(hobbiesOn(key))}</span></td>`;
       d.setDate(d.getDate()+1);
     }
     html += `<tr data-week="${monday}"><td class="monthcell">${monthLabel}</td>${cells}</tr>`;
@@ -248,6 +248,7 @@ function onYearClick(e){
   const td = e.target.closest('td.ycell');
   if(!td) return;
   const key = td.getAttribute('data-date');
+  if(e.target.closest('.yhobs')){ openHobbyInfo(key); return; }
   if(td.classList.contains('weekend') && !pickups[key] && !hobbiesOn(key).length) return;
   openDaySheet(key);
 }
@@ -378,7 +379,7 @@ function openDaySheet(key){ if(!configured){ toast('Nog niet verbonden.'); retur
   const grid = $('peoplePickGrid');
   grid.innerHTML = people.map(p =>
     `<button type="button" class="pchip ${pk && pk.personId===p.id ? 'active':''}" data-pid="${p.id}" style="${pk && pk.personId===p.id ? `background:${p.color};border-color:${p.color}`:''}">${escapeHtml(p.name)}</button>`
-  ).join('') || '<span class="placeholder">Voeg eerst personen toe via "Personen beheren".</span>';
+  ).join('') || '<span class="placeholder">Voeg eerst personen toe via Admin.</span>';
 
   grid.querySelectorAll('.pchip').forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -602,7 +603,7 @@ $('kidsView').addEventListener('click', onKidsClick);
 $('btnPeople').addEventListener('click', openPeopleSheet);
 $('btnVacation').addEventListener('click', openVacationSheet);
 $('btnSchedule').addEventListener('click', openScheduleSheet);
-['daySheetBackdrop','peopleSheetBackdrop','vacationSheetBackdrop','scheduleSheetBackdrop','kidSheetBackdrop'].forEach(id=>{
+['daySheetBackdrop','peopleSheetBackdrop','vacationSheetBackdrop','scheduleSheetBackdrop','kidSheetBackdrop','hobbySheetBackdrop'].forEach(id=>{
   $(id).addEventListener('click', (e)=>{ if(e.target.id===id) closeSheet(id); });
 });
 
