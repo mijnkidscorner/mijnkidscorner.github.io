@@ -32,24 +32,18 @@ function hobbiesOn(key){
     && (h.in_vacation || !vacations[key]) && kidById(h.kid_id));
 }
 
+const hobbyLabel = h => `${kidById(h.kid_id).name} - ${h.name}`;
+
 // Regels in de maandweergave en in het dagpaneel
 function hobbyLines(list){
   return list.map(h => {
-    const k = kidById(h.kid_id);
-    return `<div class="hobline"><span class="hobbar" style="background:${escapeHtml(k.color)}"></span>${escapeHtml([k.name, h.name, hobbyTime(h)].filter(Boolean).join(' · '))}</div>`;
+    return `<div class="hobline">${escapeHtml([hobbyLabel(h), hobbyTime(h)].filter(Boolean).join(' · '))}</div>`;
   }).join('');
 }
 
-// Kleine streepjes onderaan een dag in het jaaroverzicht
-function hobbyBars(list){
-  if(!list.length) return '';
-  const colors = [...new Set(list.map(h => kidById(h.kid_id).color))];
-  return `<span class="ybars">${colors.map(c => `<i style="background:${escapeHtml(c)}"></i>`).join('')}</span>`;
-}
-
-function kidsLegend(){
-  return kids.filter(k => hobbies.some(h => h.kid_id === k.id))
-    .map(k => `<span class="chip"><span class="hobbar" style="background:${escapeHtml(k.color)}"></span>${escapeHtml(k.name)}</span>`).join('');
+// Heel kleine grijze tekst onder een dag in het jaaroverzicht
+function hobbyTiny(list){
+  return list.map(h => `<span class="yhob">${escapeHtml(hobbyLabel(h))}</span>`).join('');
 }
 
 // ---------- pagina ----------

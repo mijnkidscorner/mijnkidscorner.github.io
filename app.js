@@ -123,7 +123,7 @@ async function initSupabase(){
 function renderLegend(){
   const el = $('legend');
   if(!people.length){ el.innerHTML = '<span class="placeholder">Nog geen personen toegevoegd.</span>'; return; }
-  el.innerHTML = people.map(p => `<span class="chip"><span class="dot" style="background:${p.color}"></span>${escapeHtml(p.name)}</span>`).join('') + kidsLegend();
+  el.innerHTML = people.map(p => `<span class="chip"><span class="dot" style="background:${p.color}"></span>${escapeHtml(p.name)}</span>`).join('');
 }
 
 function renderMonthLabel(){
@@ -225,7 +225,7 @@ function renderYearGrid(){
         if(i > 0) cls += ' mleft';
         monthLabel = d.toLocaleDateString('nl-BE',{month:'short'}).replace('.','') + (d.getMonth()===0 ? '<br>' + d.getFullYear() : '');
       }
-      cells += `<td class="${cls}" data-date="${key}"${style}><span class="ynum">${d.getDate()}</span>${pk ? `<span class="ydotrow"><span class="ydot" style="background:${pk.color}"></span></span>` : ''}${hobbyBars(hobbiesOn(key))}</td>`;
+      cells += `<td class="${cls}" data-date="${key}"${style}><span class="ynum">${d.getDate()}</span>${pk ? `<span class="ydotrow"><span class="ydot" style="background:${pk.color}"></span></span>` : ''}${hobbyTiny(hobbiesOn(key))}</td>`;
       d.setDate(d.getDate()+1);
     }
     html += `<tr data-week="${monday}"><td class="monthcell">${monthLabel}</td>${cells}</tr>`;
@@ -233,9 +233,15 @@ function renderYearGrid(){
   html += '</tbody></table>';
   if(html === renderYearGrid.last) return;
   renderYearGrid.last = html;
+  // Rijen met hobby's zijn hoger: houd dezelfde week op dezelfde plaats, ook als er hobby's bijkomen.
   const top = grid.scrollTop;
+  const week = grid.offsetParent && topWeek();
+  const rowTop = () => { const r = grid.querySelector(`tr[data-week="${fmt(week)}"]`); return r ? r.getBoundingClientRect().top : null; };
+  const before = week ? rowTop() : null;
   grid.innerHTML = html;
   grid.scrollTop = top;
+  const after = week ? rowTop() : null;
+  if(before !== null && after !== null) grid.scrollTop += after - before;
 }
 
 function onYearClick(e){
