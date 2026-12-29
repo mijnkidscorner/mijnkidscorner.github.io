@@ -75,13 +75,6 @@ function hobbiesOn(key){
 
 const hobbyLabel = h => `${kidById(h.kid_id).name} - ${h.name}`;
 
-// Regels in de maandweergave en in het dagpaneel
-function hobbyLines(list){
-  return list.map(h => {
-    return `<div class="hobline">${escapeHtml([hobbyLabel(h), hobbyTime(h)].filter(Boolean).join(' · '))}</div>`;
-  }).join('');
-}
-
 // Een grijs bolletje per hobby en een donkerder bolletje per event. Het tikvlak is groter dan de bolletjes zelf.
 function dayDots(events, hobs){
   if(!events.length && !hobs.length) return '';

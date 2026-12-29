@@ -16,10 +16,6 @@ function eventLabel(v){
   return names ? `${names} - ${v.title}` : v.title;
 }
 
-function eventLines(list){
-  return list.map(v => `<div class="hobline evline">${escapeHtml([eventLabel(v), hobbyTime(v)].filter(Boolean).join(' · '))}</div>`).join('');
-}
-
 // Blokken die je kan aantikken om het event aan te passen, in het dagpaneel en in de popup
 function eventRows(list){
   return list.map(v => `<button type="button" class="hobinfo evrow" data-event="${escapeHtml(v.id)}"><b>${escapeHtml(eventLabel(v))}</b>

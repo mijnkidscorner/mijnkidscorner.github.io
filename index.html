@@ -29,9 +29,9 @@
   body{margin:0;background:var(--bg);color:var(--ink);font-family:'Quicksand',system-ui,sans-serif;
     padding-top:var(--safe-t);padding-bottom:var(--safe-b)}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-  #app{max-width:640px;margin:0 auto;padding:14px 14px 0;display:flex;flex-direction:column;height:calc(100vh - var(--safe-t) - var(--safe-b));height:calc(100dvh - var(--safe-t) - var(--safe-b))}
+  #app{max-width:760px;margin:0 auto;padding:14px 14px 0;display:flex;flex-direction:column;height:calc(100vh - var(--safe-t) - var(--safe-b));height:calc(100dvh - var(--safe-t) - var(--safe-b))}
   #app>*{flex:none}
-  #app>#yearGrid,#app>#calendar,#app>#kidsView,#app>#adminView{flex:1 1 0;min-height:300px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}
+  #app>#yearGrid,#app>#weekView,#app>#kidsView,#app>#adminView{flex:1 1 0;min-height:300px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}
   header{padding:2px 2px 6px;display:flex;align-items:flex-start;gap:10px}
   .headtext{flex:1;min-width:0}
   #viewAdminBtn{flex:none;padding:8px 12px}
@@ -53,26 +53,42 @@
   .monthnav .label{font-weight:700;font-size:1rem;flex:1}
   .monthnav #btnToday{width:auto;padding:0 14px;font-size:.8rem;font-weight:700;font-family:inherit}
   .monthnav button.hidden{display:none}
-  .week{margin-bottom:12px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
-  .day{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;
-    background:none;border-left:none;border-right:none;border-top:none;width:100%;text-align:left;font-family:inherit;color:var(--ink)}
-  .day:last-child{border-bottom:none}
-  .day.weekend{opacity:.55}
-  .day.vacation{background:var(--vacation-tint);opacity:1}
-  .day.today{background:repeating-linear-gradient(45deg,var(--today-tint),var(--today-tint) 7px,var(--today-tint2) 7px,var(--today-tint2) 14px);opacity:1}
-  .day.today *{color:var(--ink)}
-  .daynum{width:40px;flex:none;text-align:center}
-  .daynum b{display:block;font-size:1.05rem;line-height:1.1}
-  .daynum span{display:block;font-size:.65rem;color:var(--sub);text-transform:uppercase;letter-spacing:.03em}
-  .dayinfo{flex:1;min-width:0}
-  .daytime{font-size:.72rem;color:var(--sub)}
-  .assign{display:flex;align-items:center;gap:6px;margin-top:2px}
-  .assign .dot{width:10px;height:10px}
-  .assign .name{font-size:.8rem;font-weight:700}
-  .day.vacation .vlabel,.day.vacation .placeholder,.day.vacation .daynum span{color:var(--ink)}
   .placeholder{font-size:.78rem;color:var(--sub);font-style:italic}
-  .vlabel{font-size:.82rem;font-weight:700;color:var(--sub)}
-  .arrow{color:var(--sub);font-size:1.1rem;flex:none}
+  #app>#weekView{display:flex;flex-direction:column;gap:6px;padding:0 1px 10px}
+  #app>#weekView.hidden{display:none}
+  .wday{flex:1 0 auto;display:flex;align-items:center;gap:10px;width:100%;padding:6px 12px 6px 8px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
+  .wday.wempty{flex-grow:.5}
+  .wday.wvac{background:var(--vacation-tint)}
+  .wday.wweekend{background:var(--bg)}
+  .wday.wtoday{border:2px solid var(--today-tint2)}
+  .wdate{width:44px;flex:none;text-align:center;padding:5px 0;border-radius:12px}
+  .wdate b{display:block;font-size:1.15rem;line-height:1.1}
+  .wdate span{display:block;font-size:.65rem;color:var(--sub);text-transform:uppercase;letter-spacing:.03em}
+  .wtoday .wdate{background:repeating-linear-gradient(45deg,var(--today-tint),var(--today-tint) 5px,var(--today-tint2) 5px,var(--today-tint2) 10px)}
+  .wtoday .wdate span{color:var(--ink);font-weight:700}
+  .wacts{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px}
+  .witem{display:flex;align-items:center;gap:6px;max-width:100%;padding:4px 10px 4px 7px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:.78rem;font-weight:700;line-height:1.2}
+  .wvac .witem,.wweekend .witem{background:var(--card)}
+  .wtext{min-width:0}
+  .witem i{font-style:normal;font-weight:500;color:var(--sub);white-space:nowrap}
+  .wicon{flex:none;font-size:.95rem;line-height:1}
+  .wevent{border-color:#8c8c8c}
+  .wnone{border-style:dashed;background:none;color:var(--sub);font-weight:500}
+  .wfree{width:100%;font-size:.74rem;color:var(--sub);font-weight:600}
+  .wkid{width:22px;height:22px;flex:none;border-radius:50%;overflow:hidden;color:#fff;font-size:.68rem;display:flex;align-items:center;justify-content:center}
+  .wkid img{width:100%;height:100%;object-fit:cover}
+  .wkid+.wkid{margin-left:-10px}
+  .tight{gap:4px!important}
+  .tight .wday{padding-top:3px;padding-bottom:3px}
+  .tight .wdate{padding:2px 0}
+  .tight .witem{font-size:.7rem;padding:2px 8px 2px 5px}
+  .tight .wkid{width:18px;height:18px}
+  .tight .wacts{gap:3px}
+  .tighter .witem{font-size:.62rem;padding:1px 6px 1px 4px;gap:4px}
+  .tighter .wtext{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tighter .wkid{width:15px;height:15px;font-size:.55rem}
+  .tighter .wdate b{font-size:.95rem}
+  .tighter .wfree{font-size:.62rem}
   .sheet-backdrop{position:fixed;inset:0;background:rgba(20,15,8,.4);z-index:50;display:flex;align-items:flex-end;justify-content:center}
   .sheet-backdrop.hidden{display:none}
   .sheet{background:var(--card);width:100%;max-width:640px;border-radius:20px 20px 0 0;max-height:88vh;overflow-y:auto;
@@ -126,13 +142,15 @@
   .yeartable td .ydot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-top:1px}
   .yeartable td .yvac{font-size:.55rem;color:var(--sub)}
   .monthcell{font-size:.74rem;line-height:1.15;font-weight:700;color:var(--ink);text-align:left!important;padding-left:6px!important;width:50px}
-  .hobline{font-size:.62rem;color:#8c8c8c;margin-top:2px}
-  .sheet .hobline{font-size:.8rem;margin:0 0 8px}
+  .yeartable .notecell{width:29%;text-align:left;padding:2px 5px;cursor:text}
+  .ynote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:.6rem;line-height:1.2;color:var(--sub);font-style:italic;overflow-wrap:anywhere}
+  .ynote.own{color:var(--ink);font-style:normal;font-weight:600}
+  .noteedit{position:absolute;top:0;right:0;z-index:3;width:max(100%,230px);height:76px;padding:6px 8px;border:2px solid var(--accent);border-radius:10px;background:var(--card);color:var(--ink);font:500 16px/1.25 'Quicksand',system-ui,sans-serif;resize:none;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+  @media (max-width:480px){.yeartable .monthcell{width:42px;padding-left:4px!important;font-size:.68rem}}
   .yhob{display:inline-block;width:6px;height:6px;border-radius:50%;background:#b0b0b0;margin-top:1px}
   .yhob+.yhob,.ydot+.yhobs{margin-left:3px}
   .yhobs::after{content:'';position:absolute;left:0;right:0;bottom:0;height:50%}
   .yhob.yev{background:#5f5f5f}
-  .evline{font-weight:700}
   .evrow{display:block;width:100%;text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
   .hobinfo .evedit{text-decoration:underline;font-size:.72rem}
   .daytabs{margin:8px 0 14px}
@@ -176,19 +194,19 @@
   </header>
 
   <div class="viewToggle">
-    <button type="button" class="toggleBtn" id="viewMonthBtn">Maand</button>
+    <button type="button" class="toggleBtn" id="viewWeekBtn">Deze week</button>
     <button type="button" class="toggleBtn active" id="viewYearBtn">Jaar</button>
     <button type="button" class="toggleBtn" id="viewKidsBtn">Kinderen</button>
   </div>
 
   <div class="monthnav">
-    <button class="hidden" id="prevMonth" aria-label="Vorige">‹</button>
+    <button class="hidden" id="prevWeek" aria-label="Vorige week">‹</button>
     <div class="label" id="monthLabel"></div>
     <button id="btnToday">Vandaag</button>
-    <button class="hidden" id="nextMonth" aria-label="Volgende">›</button>
+    <button class="hidden" id="nextWeek" aria-label="Volgende week">›</button>
   </div>
 
-  <div id="calendar" class="hidden"></div>
+  <div id="weekView" class="hidden"></div>
   <div id="yearGrid"></div>
   <div id="kidsView" class="hidden"></div>
   <div id="adminView" class="hidden">
@@ -219,9 +237,11 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="config.js?v=4"></script>
-<script src="kids.js?v=13"></script>
-<script src="events.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="kids.js?v=14"></script>
+<script src="events.js?v=14"></script>
+<script src="week.js?v=14"></script>
+<script src="notes.js?v=14"></script>
+<script src="app.js?v=14"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
