@@ -95,13 +95,17 @@ function hobbyPeriod(h){
   return h.from_date ? `vanaf ${showDate(h.from_date)}` : h.to_date ? `tot ${showDate(h.to_date)}` : '';
 }
 
+function hobbyRows(list){
+  return list.map(h => `<div class="hobinfo"><b>${escapeHtml(hobbyLabel(h))}</b>
+    ${[hobbyTime(h), hobbyDays(h) && 'Elke ' + hobbyDays(h), hobbyPeriod(h), h.note].filter(Boolean).map(t => `<span>${escapeHtml(t)}</span>`).join('')}</div>`).join('');
+}
+
 // Popup met de events en hobby's van een dag
 function openHobbyInfo(key){
   const date = new Date(key+'T00:00:00').toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
   $('hobbySheet').innerHTML = `
     <h2>${escapeHtml(date)}</h2>
-    ${eventRows(eventsOn(key))}${hobbiesOn(key).map(h => `<div class="hobinfo"><b>${escapeHtml(hobbyLabel(h))}</b>
-      ${[hobbyTime(h), hobbyDays(h) && 'Elke ' + hobbyDays(h), hobbyPeriod(h), h.note].filter(Boolean).map(t => `<span>${escapeHtml(t)}</span>`).join('')}</div>`).join('')}
+    ${eventRows(eventsOn(key))}${hobbyRows(hobbiesOn(key))}
     <div class="rowbtns">
       <button type="button" class="btn ghost" id="hobbyInfoClose">Sluiten</button>
       <button type="button" class="btn primary" id="hobbyInfoPlan">Ophaling inplannen</button>

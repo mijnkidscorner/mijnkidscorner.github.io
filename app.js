@@ -337,25 +337,12 @@ function closeSheet(id){ $(id).classList.add('hidden'); }
 function openSheetEl(id){ $(id).classList.remove('hidden'); }
 
 function openDaySheet(key){ if(!configured){ toast('Nog niet verbonden.'); return; }
-  const date = new Date(key+'T00:00:00');
-  const dow = date.getDay();
-  const dayKey = DAYKEYS[dow];
-  const vac = vacations[key];
-  const schoolTime = vac ? (vac.label || 'Vakantie') : (schedule[dayKey] || '');
   const pk = pickups[key];
-  const niceDate = date.toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
-
   const sheet = $('daySheet');
   sheet.innerHTML = `
     <div class="closebar"><span></span></div>
-    <h2>${escapeHtml(niceDate)}</h2>
+    ${dayOverview(key)}
     ${dayTabs('pickup')}
-    <p class="sub">${escapeHtml(schoolTime)}${vac ? ' · <button class="mini" id="btnEditVac">vrije dag aanpassen</button>' : ''}</p>
-    ${eventRows(eventsOn(key))}${hobbyLines(hobbiesOn(key))}
-    ${pk ? `<div class="current-assign">
-        <div class="who"><span class="dot" style="background:${pk.color||'#999'}"></span>${escapeHtml(pk.personName)}</div>
-        <button class="mini" id="btnClearPickup">verwijderen</button>
-      </div>` : ''}
     <div class="field">
       <label>Wie haalt af?</label>
       <div class="people-grid" id="peoplePickGrid"></div>
@@ -391,11 +378,9 @@ function openDaySheet(key){ if(!configured){ toast('Nog niet verbonden.'); retur
     });
   });
 
-  bindEventRows('daySheet', key);
+  bindOverview('daySheet', key);
   bindDayTabs('daySheet', key);
-  if(vac) $('btnEditVac').addEventListener('click', ()=>{ closeSheet('daySheetBackdrop'); openVacationEdit(key, vac); });
   $('btnCancelDay').addEventListener('click', ()=>closeSheet('daySheetBackdrop'));
-  if($('btnClearPickup')) $('btnClearPickup').addEventListener('click', ()=>clearPickup(key));
   $('btnSaveCustom').addEventListener('click', ()=>{
     const name = $('customName').value.trim();
     const note = $('dayNote').value.trim();
@@ -437,6 +422,7 @@ async function clearPickup(key){
   if(error){ toast('Verwijderen mislukt.'); return; }
   toast('Verwijderd.');
   closeSheet('daySheetBackdrop');
+  closeSheet('eventSheetBackdrop');
   loadPickups();
 }
 

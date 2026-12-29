@@ -34,7 +34,30 @@ function bindEventRows(sheetId, key){
   }));
 }
 
-// De drie keuzes bovenaan als je op een dag tikt; ophaling is de standaard
+// Bovenaan het dagpaneel: eerst wat er die dag al is, daarna pas de keuze om iets toe te voegen
+function dayOverview(key){
+  const date = new Date(key+'T00:00:00');
+  const vac = vacations[key], pk = pickups[key];
+  const about = vac ? (vac.label || 'Vakantie') : (schedule[DAYKEYS[date.getDay()]] || '');
+  const planned = (pk ? `<div class="current-assign">
+      <div><div class="who"><span class="dot" style="background:${escapeHtml(pk.color||'#999')}"></span>${escapeHtml(pk.personName)} haalt af</div>
+        ${pk.note ? `<div class="placeholder">${escapeHtml(pk.note)}</div>` : ''}</div>
+      <button type="button" class="mini" data-clearpickup="1">verwijderen</button>
+    </div>` : '') + eventRows(eventsOn(key)) + hobbyRows(hobbiesOn(key));
+  return `<h2>${escapeHtml(date.toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'}))}</h2>
+    <p class="sub">${escapeHtml(about)}${vac ? ' · <button type="button" class="mini" data-editvac="1">vrije dag aanpassen</button>' : ''}</p>
+    <div class="dayplanned">${planned || '<p class="placeholder">Nog niets gepland op deze dag.</p>'}</div>
+    <h3 class="addhead">Toevoegen</h3>`;
+}
+
+function bindOverview(sheetId, key){
+  const on = (sel, fn) => { const b = $(sheetId).querySelector(sel); if(b) b.addEventListener('click', fn); };
+  bindEventRows(sheetId, key);
+  on('[data-clearpickup]', ()=>clearPickup(key));
+  on('[data-editvac]', ()=>{ closeSheet(sheetId + 'Backdrop'); openVacationEdit(key, vacations[key]); });
+}
+
+// De drie keuzes om iets toe te voegen; ophaling is de standaard
 const DAY_TABS = { pickup:'Ophaling', event:'Event', kamp:'Kamp' };
 
 function dayTabs(active){
@@ -56,8 +79,7 @@ function openEventSheet(key, id, kind){
   const chosen = new Set(v.kid_ids || []);
   $('eventSheet').innerHTML = `
     <div class="closebar"><span></span></div>
-    <h2>${id ? (camp ? 'Kamp aanpassen' : 'Event aanpassen') : escapeHtml(new Date(key+'T00:00:00').toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'}))}</h2>
-    ${id ? '' : dayTabs(v.kind)}
+    ${id ? `<h2>${camp ? 'Kamp aanpassen' : 'Event aanpassen'}</h2>` : dayOverview(key) + dayTabs(v.kind)}
     <div class="field"><label for="evTitle">${camp ? 'Welk kamp' : 'Wat'}</label><input type="text" id="evTitle" placeholder="${camp ? 'bv. sportkamp' : 'bv. verjaardagsfeestje, tandarts'}" value="${escapeHtml(v.title)}"></div>
     <div class="field"><label>Voor wie</label><div class="people-grid" id="evKids">${kids.map(k=>`<button type="button" class="pchip ${chosen.has(k.id)?'active':''}" data-kid="${escapeHtml(k.id)}">${escapeHtml(k.name)}</button>`).join('')}</div></div>
     <div class="two">
@@ -71,7 +93,7 @@ function openEventSheet(key, id, kind){
     <div class="field"><label for="evNote">Plaats of notitie</label><input type="text" id="evNote" placeholder="${camp ? 'bv. sporthal, lunchpakket mee' : 'bv. cadeautje meenemen'}" value="${escapeHtml(v.note||'')}"></div>
     <div class="rowbtns"><button class="btn ghost" id="evClose">Sluiten</button><button class="btn primary" id="evSave">Opslaan</button></div>
     ${id ? '<div class="rowbtns"><button class="btn ghost" id="evDelete">Verwijderen</button></div>' : ''}`;
-  bindDayTabs('eventSheet', key);
+  if(!id){ bindOverview('eventSheet', key); bindDayTabs('eventSheet', key); }
   $('evKids').addEventListener('click', e=>{
     const k = e.target.dataset.kid;
     if(!k) return;
