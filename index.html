@@ -146,7 +146,8 @@
   .ynote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:.6rem;line-height:1.2;color:var(--sub);font-style:italic;overflow-wrap:anywhere}
   .ynote.own{color:var(--ink);font-style:normal;font-weight:600}
   .noteedit{position:absolute;top:0;right:0;z-index:3;width:max(100%,230px);height:76px;padding:6px 8px;border:2px solid var(--accent);border-radius:10px;background:var(--card);color:var(--ink);font:500 16px/1.25 'Quicksand',system-ui,sans-serif;resize:none;box-shadow:0 4px 16px rgba(0,0,0,.18)}
-  @media (max-width:480px){.yeartable .monthcell{width:42px;padding-left:4px!important;font-size:.68rem}}
+  /* Opmerkingen enkel op computer en tablet, niet op een gsm (ook niet als die gekanteld is). */
+  @media (max-width:700px),(max-width:960px) and (max-height:500px){.yeartable .notecell{display:none}}
   .yhob{display:inline-block;width:6px;height:6px;border-radius:50%;background:#b0b0b0;margin-top:1px}
   .yhob+.yhob,.ydot+.yhobs{margin-left:3px}
   .yhobs::after{content:'';position:absolute;left:0;right:0;bottom:0;height:50%}
