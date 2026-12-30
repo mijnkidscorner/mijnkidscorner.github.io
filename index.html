@@ -153,6 +153,12 @@
   .yhob+.yhob,.ydot+.yhobs{margin-left:3px}
   .yhobs::after{content:'';position:absolute;left:0;right:0;bottom:0;height:50%}
   .yhob.yev{background:#5f5f5f}
+  .daytip{position:fixed;z-index:40;max-width:280px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 6px 22px rgba(0,0,0,.2);font-size:.78rem;line-height:1.3;pointer-events:none}
+  .daytip.hidden{display:none}
+  .daytip ul{list-style:none;margin:5px 0 0;padding:0;display:grid;gap:4px}
+  .daytip li{display:flex;gap:7px;font-weight:600}
+  .daytip i,.tipvac{font-style:normal;font-weight:500;color:var(--sub)}
+  .tipdot{width:8px;height:8px;flex:none;margin-top:.3em;border-radius:50%}
   .evrow{display:block;width:100%;text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
   .hobinfo .evedit{text-decoration:underline;font-size:.72rem}
   .daytabs{margin:8px 0 14px}
@@ -233,6 +239,7 @@
 <div class="sheet-backdrop hidden" id="codeSheetBackdrop"><div class="sheet" id="codeSheet"></div></div>
 
 <div class="toast" id="toast"></div>
+<div class="daytip hidden" id="dayTip" aria-hidden="true"></div>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
@@ -244,6 +251,7 @@
 <script src="week.js?v=16"></script>
 <script src="notes.js?v=16"></script>
 <script src="app.js?v=16"></script>
+<script src="tip.js?v=18"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
