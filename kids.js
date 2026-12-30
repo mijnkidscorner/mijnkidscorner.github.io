@@ -1,4 +1,4 @@
-// Kinderen en hun hobby's. Alle gegevens staan in de database, achter de familiecode; nooit in deze code.
+// Gezinsleden en hun hobby's. Alle gegevens staan in de database, achter de familiecode; nooit in deze code.
 
 let kids = [];
 let hobbies = [];
@@ -137,7 +137,7 @@ function renderKids(){
       }).join('')}
       <button type="button" class="btn ghost addhob" data-addhobby="${escapeHtml(k.id)}">+ Hobby toevoegen</button>
     </section>`;
-  }).join('') + `<button type="button" class="btn ghost addkid" data-addkid="1">+ Kind toevoegen</button>`;
+  }).join('') + `<button type="button" class="btn ghost addkid" data-addkid="1">+ Persoon toevoegen</button>`;
   el.scrollTop = top;
 }
 
@@ -177,7 +177,7 @@ function openKidSheet(id){
   let photo = oldPhoto;
   $('kidSheet').innerHTML = `
     <div class="closebar"><span></span></div>
-    <h2>${id ? escapeHtml(k.name) : 'Kind toevoegen'}</h2>
+    <h2>${id ? escapeHtml(k.name) : 'Persoon toevoegen'}</h2>
     <p class="sub">Zichtbaar voor iedereen met de familiecode.</p>
     <div class="photorow">
       <span class="kidavatar big" id="kidPhoto"></span>
@@ -187,11 +187,11 @@ function openKidSheet(id){
     </div>
     <div class="field"><label for="kidName">Naam</label><input type="text" id="kidName" value="${escapeHtml(k.name)}"></div>
     <div class="field"><label for="kidBirth">Geboortedatum</label><input type="date" id="kidBirth" value="${escapeHtml(k.birthdate||'')}"></div>
-    <div class="field"><label for="kidClass">Klas en juf of meester</label><input type="text" id="kidClass" value="${escapeHtml(k.class||'')}"></div>
+    <div class="field"><label for="kidClass">Klas of werk</label><input type="text" id="kidClass" value="${escapeHtml(k.class||'')}"></div>
     <div class="field"><label for="kidInfo">Goed om te weten</label><textarea id="kidInfo" rows="4" placeholder="bv. allergieën, dokter, wat mee moet">${escapeHtml(k.info||'')}</textarea></div>
     <div class="field"><label>Kleur</label><div class="swatches" id="kidSwatches">${PALETTE.map(c=>`<span class="swatch ${c===color?'sel':''}" data-color="${c}" style="background:${c}"></span>`).join('')}</div></div>
     <div class="rowbtns"><button class="btn ghost" id="kidClose">Sluiten</button><button class="btn primary" id="kidSave">Opslaan</button></div>
-    ${id ? '<div class="rowbtns"><button class="btn ghost" id="kidDelete">Kind verwijderen</button></div>' : ''}`;
+    ${id ? '<div class="rowbtns"><button class="btn ghost" id="kidDelete">Persoon verwijderen</button></div>' : ''}`;
   const showPhoto = () => {
     $('kidPhoto').innerHTML = avatarInner(k.name, photo);
     $('kidPhoto').style.background = color;
