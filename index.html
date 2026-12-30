@@ -34,7 +34,7 @@
   #app>#yearGrid,#app>#weekView,#app>#kidsView,#app>#adminView{flex:1 1 0;min-height:300px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}
   header{padding:2px 2px 6px;display:flex;align-items:flex-start;gap:10px}
   .headtext{flex:1;min-width:0}
-  #viewAdminBtn{flex:none;padding:8px 12px}
+  #viewAdminBtn,#btnAgenda{flex:none;padding:8px 12px}
   h1{font-size:1.3rem;margin:0 0 2px;font-weight:700}
   .sub{color:var(--sub);font-size:.85rem;margin:0}
   #adminView{padding:10px 2px}
@@ -159,6 +159,10 @@
   .daytip li{display:flex;gap:7px;font-weight:600}
   .daytip i,.tipvac{font-style:normal;font-weight:500;color:var(--sub)}
   .tipdot{width:8px;height:8px;flex:none;margin-top:.3em;border-radius:50%}
+  .agcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .agcard h3{margin:0;font-size:.95rem}
+  .agcard .sub{margin:2px 0 10px}
+  a.pchip{text-decoration:none;color:var(--ink)}
   .evrow{display:block;width:100%;text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
   .hobinfo .evedit{text-decoration:underline;font-size:.72rem}
   .daytabs{margin:8px 0 14px}
@@ -198,6 +202,7 @@
       <h1>🚸 KidsCorner</h1>
       <p class="sub" id="statusLine">Verbinden…</p>
     </div>
+    <button type="button" class="toggleBtn" id="btnAgenda" aria-label="In je eigen agenda" title="In je eigen agenda">📅</button>
     <button type="button" class="toggleBtn" id="viewAdminBtn">⚙️ Admin</button>
   </header>
 
@@ -237,6 +242,7 @@
 <div class="sheet-backdrop hidden" id="eventSheetBackdrop"><div class="sheet" id="eventSheet"></div></div>
 
 <div class="sheet-backdrop hidden" id="codeSheetBackdrop"><div class="sheet" id="codeSheet"></div></div>
+<div class="sheet-backdrop hidden" id="agendaSheetBackdrop"><div class="sheet" id="agendaSheet"></div></div>
 
 <div class="toast" id="toast"></div>
 <div class="daytip hidden" id="dayTip" aria-hidden="true"></div>
@@ -252,6 +258,7 @@
 <script src="notes.js?v=16"></script>
 <script src="app.js?v=16"></script>
 <script src="tip.js?v=18"></script>
+<script src="agenda.js?v=19"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));

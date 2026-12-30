@@ -1,5 +1,5 @@
-const CACHE = 'kidscorner-v18';
-const ASSETS = ['./', './index.html', './app.js', './kids.js', './events.js', './week.js', './notes.js', './tip.js', './config.js', './manifest.json', './favicon.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'kidscorner-v19';
+const ASSETS = ['./', './index.html', './app.js', './kids.js', './events.js', './week.js', './notes.js', './tip.js', './agenda.js', './config.js', './manifest.json', './favicon.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
