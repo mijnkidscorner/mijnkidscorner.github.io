@@ -159,7 +159,7 @@ function renderYearGrid(){
       cells += `<td class="${cls}" data-date="${key}"${style}><span class="ynum">${d.getDate()}${d.getDate() === 1 ? ' ' + shortMonth(d) : ''}</span><span class="ydotrow">${pk ? `<span class="ydot" style="background:${pk.color}"></span>` : ''}${dayDots(eventsOn(key), hobbiesOn(key))}</span></td>`;
       d.setDate(d.getDate()+1);
     }
-    html += `<tr data-week="${monday}"><td class="monthcell${newMonth ? ' mtop' : ''}">${monthLabel}</td>${cells}${noteCell(monday, newMonth ? 'mtop' : '')}</tr>`;
+    html += `<tr data-week="${monday}"><td class="monthcell${newMonth ? ' mtop' : ''}">${monthLabel}${weekNotes[monday] ? '<i class="nmark" aria-label="Er is een opmerking">💬</i>' : ''}</td>${cells}${noteCell(monday, newMonth ? 'mtop' : '')}</tr>`;
   }
   html += '</tbody></table>';
   if(html === renderYearGrid.last) return;
@@ -178,6 +178,8 @@ function renderYearGrid(){
 function onYearClick(e){
   const note = e.target.closest('td.notecell');
   if(note){ if(!e.target.closest('textarea')) editNote(note); return; }
+  const left = e.target.closest('td.monthcell');
+  if(left){ const n = left.parentNode.querySelector('.notecell'); if(!n.offsetWidth) openNotePopup(n.dataset.note); return; }
   const td = e.target.closest('td.ycell');
   if(!td) return;
   const key = td.getAttribute('data-date');

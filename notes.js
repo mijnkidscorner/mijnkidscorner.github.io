@@ -21,6 +21,48 @@ function noteCell(monday, cls){
   return `<td class="notecell ${cls}" data-note="${monday}"><span class="ynote ${own ? 'own' : ''}">${escapeHtml(own || defaultNote(monday))}</span></td>`;
 }
 
+async function saveNote(monday, text){
+  // Leeg of gelijk aan de vakantienaam: dan is er geen eigen opmerking nodig.
+  const own = text && text !== defaultNote(monday) ? text : null;
+  const old = weekNotes[monday];
+  if(own) weekNotes[monday] = own; else delete weekNotes[monday];
+  refreshViews();
+  const table = supa.from('kidscorner_week_notes');
+  const { error } = await (own ? table.upsert({ monday, note: own }) : table.delete().eq('monday', monday));
+  if(error){
+    console.error(error);
+    if(old) weekNotes[monday] = old; else delete weekNotes[monday];
+    refreshViews();
+    toast('Opslaan mislukt.');
+    return false;
+  }
+  toast('Opgeslagen.');
+  return true;
+}
+
+// Op een gsm is er geen plaats voor de kolom: tik op de linkse cel en de opmerking komt in een popup.
+function openNotePopup(monday){
+  if(!configured){ toast('Nog niet verbonden.'); return; }
+  const first = new Date(monday+'T00:00:00'), last = new Date(first);
+  last.setDate(last.getDate()+6);
+  const day = d => d.toLocaleDateString('nl-BE',{day:'numeric',month:'long'});
+  $('hobbySheet').innerHTML = `
+    <h2>Opmerking</h2>
+    <div class="sub">${day(first)} - ${day(last)} ${last.getFullYear()}</div>
+    <div class="field"><textarea id="noteText" maxlength="200" aria-label="Opmerking bij deze week" placeholder="Nog geen opmerking. Tik om te typen…">${escapeHtml(weekNotes[monday] || defaultNote(monday))}</textarea></div>
+    <div class="rowbtns">
+      <button type="button" class="btn ghost" id="noteClose">Sluiten</button>
+      <button type="button" class="btn primary" id="noteSave">Opslaan</button>
+    </div>`;
+  $('noteClose').addEventListener('click', ()=>closeSheet('hobbySheetBackdrop'));
+  $('noteSave').addEventListener('click', async ()=>{
+    $('noteSave').disabled = true;
+    if(await saveNote(monday, $('noteText').value.trim())) closeSheet('hobbySheetBackdrop');
+    else $('noteSave').disabled = false;
+  });
+  openSheetEl('hobbySheetBackdrop');
+}
+
 function editNote(td){
   if(editingNote) return;
   if(!configured){ toast('Nog niet verbonden.'); return; }
@@ -42,21 +84,7 @@ function editNote(td){
     const text = box.value.trim();
     box.remove();
     if(!save || text === before){ refreshViews(); return; }
-    // Leeg of gelijk aan de vakantienaam: dan is er geen eigen opmerking nodig.
-    const own = text && text !== defaultNote(monday) ? text : null;
-    const old = weekNotes[monday];
-    if(own) weekNotes[monday] = own; else delete weekNotes[monday];
-    refreshViews();
-    const table = supa.from('kidscorner_week_notes');
-    const { error } = await (own ? table.upsert({ monday, note: own }) : table.delete().eq('monday', monday));
-    if(error){
-      console.error(error);
-      if(old) weekNotes[monday] = old; else delete weekNotes[monday];
-      refreshViews();
-      toast('Opslaan mislukt.');
-      return;
-    }
-    toast('Opgeslagen.');
+    saveNote(monday, text);
   };
   box.addEventListener('blur', ()=>finish(true));
   box.addEventListener('keydown', e=>{
