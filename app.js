@@ -164,6 +164,12 @@ function renderLegend(){
   el.innerHTML = people.map(p => `<span class="chip"><span class="dot" style="background:${p.color}"></span>${escapeHtml(p.name)}</span>`).join('');
 }
 
+// ISO-weeknummer van een maandag: de week hoort bij het jaar van haar donderdag.
+function weekNumber(monday){
+  const thu = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate()+3);
+  return 1 + Math.floor(Math.round((thu - new Date(thu.getFullYear(), 0, 1)) / 864e5) / 7);
+}
+
 const shortMonth = d => d.toLocaleDateString('nl-BE',{month:'short'}).replace('.','');
 
 function renderYearGrid(){
@@ -173,7 +179,7 @@ function renderYearGrid(){
   d.setDate(d.getDate()-(d.getDay()+6)%7);
   const end = new Date(yearTo,11,31);
 
-  let html = '<table class="yeartable"><thead><tr><th class="monthcell"></th>'
+  let html = '<table class="yeartable"><thead><tr><th class="monthcell"><span class="wknum">wk</span></th>'
     + ['Maa','Din','Woe','Don','Vrij','Zat','Zon'].map(n=>`<th>${n}</th>`).join('') + '<th class="notecell">Opmerkingen</th></tr></thead><tbody>';
 
   while(d <= end){
@@ -197,7 +203,7 @@ function renderYearGrid(){
       cells += `<td class="${cls}" data-date="${key}"${style}><span class="ynum">${d.getDate()}${d.getDate() === 1 ? ' ' + shortMonth(d) : ''}</span><span class="ydotrow">${pk ? `<span class="ydot" style="background:${pk.color}"></span>` : ''}${dayDots(eventsOn(key), hobbiesOn(key))}</span></td>`;
       d.setDate(d.getDate()+1);
     }
-    html += `<tr data-week="${monday}"><td class="monthcell${newMonth ? ' mtop' : ''}">${monthLabel}</td>${cells}${noteCell(monday, newMonth ? 'mtop' : '')}</tr>`;
+    html += `<tr data-week="${monday}"><td class="monthcell${newMonth ? ' mtop' : ''}">${monthLabel}<span class="wknum">${weekNumber(new Date(monday+'T00:00:00'))}</span></td>${cells}${noteCell(monday, newMonth ? 'mtop' : '')}</tr>`;
   }
   html += '</tbody></table>';
   if(html === renderYearGrid.last) return;
