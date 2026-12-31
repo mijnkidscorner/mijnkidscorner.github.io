@@ -1,4 +1,4 @@
-const CACHE = 'kidscorner-v19';
+const CACHE = 'kidscorner-v20';
 const ASSETS = ['./', './index.html', './app.js', './kids.js', './events.js', './week.js', './notes.js', './tip.js', './agenda.js', './config.js', './manifest.json', './favicon.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

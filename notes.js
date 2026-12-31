@@ -40,7 +40,9 @@ async function saveNote(monday, text){
   return true;
 }
 
-// Op een gsm is er geen plaats voor de kolom: tik op de linkse cel en de opmerking komt in een popup.
+// Op een gsm steekt de kolom grotendeels buiten beeld: tik op de opmerking of op de linkse cel en ze komt in een popup.
+const phoneNotes = window.matchMedia('(max-width:700px),(max-width:960px) and (max-height:500px)');
+
 function openNotePopup(monday){
   if(!configured){ toast('Nog niet verbonden.'); return; }
   const first = new Date(monday+'T00:00:00'), last = new Date(first);

@@ -102,6 +102,7 @@
   .field input[type=text],.field input[type=date],.field input[type=time],.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;
     padding:10px;font-family:inherit;font-size:.92rem;background:var(--bg);color:var(--ink)}
   .field textarea{resize:vertical;min-height:50px}
+  .field input.pin{-webkit-text-security:disc;letter-spacing:.3em;font-size:1.1rem}
   .people-grid{display:flex;flex-wrap:wrap;gap:8px}
   .pchip{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:8px 13px;
     background:var(--bg);font-size:.85rem;font-weight:700;color:var(--ink);font-family:inherit}
@@ -115,12 +116,14 @@
     padding:10px 12px;margin-bottom:12px}
   .current-assign .who{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem}
   .mini{background:none;border:none;color:var(--sub);font-size:.75rem;text-decoration:underline;font-family:inherit;padding:0}
-  .people-manage-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
-  .people-manage-row:last-child{border-bottom:none}
+  .people-manage-row{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;border:none;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
   .people-manage-row .pname{flex:1;font-weight:700;font-size:.9rem}
   .swatches{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
   .swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer}
   .swatch.sel{border-color:var(--ink)}
+  button.swatch{padding:0}
+  .field .owncolor{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 0;text-transform:none;font-size:.82rem}
+  .owncolor input{width:44px;height:30px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
   .empty{text-align:center;color:var(--sub);font-size:.85rem;padding:18px 10px}
   .toast{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translateX(-50%);background:var(--ink);
     color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.8rem;font-weight:600;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -146,9 +149,21 @@
   .ynote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:.6rem;line-height:1.2;color:var(--sub);font-style:italic;overflow-wrap:anywhere}
   .ynote.own{color:var(--ink);font-style:normal;font-weight:600}
   .noteedit{position:absolute;top:0;right:0;z-index:3;width:max(100%,230px);height:76px;padding:6px 8px;border:2px solid var(--accent);border-radius:10px;background:var(--card);color:var(--ink);font:500 16px/1.25 'Quicksand',system-ui,sans-serif;resize:none;box-shadow:0 4px 16px rgba(0,0,0,.18)}
-  .nmark{display:none;position:absolute;right:2px;bottom:1px;font-size:.6rem;font-style:normal;line-height:1}
-  /* Opmerkingen enkel op computer en tablet, niet op een gsm (ook niet als die gekanteld is). */
-  @media (max-width:700px),(max-width:960px) and (max-height:500px){.yeartable .notecell{display:none} .yeartable td.monthcell{position:relative;cursor:pointer} .nmark{display:block}}
+  /* Op een gsm piept de kolom met opmerkingen lichtjes binnen; swipe opzij en ze staat er volledig. */
+  @media (max-width:700px),(max-width:960px) and (max-height:500px){
+    #app>#yearGrid{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+    #yearGrid::-webkit-scrollbar{display:none}
+    .yeartable{width:calc(100% + 176px)}
+    .yeartable th.monthcell,.yeartable td.monthcell{position:sticky;left:0;z-index:2;width:44px;padding-left:4px!important;font-size:.7rem;background:var(--card);cursor:pointer}
+    .yeartable th.monthcell{z-index:3}
+    .yeartable th.monthcell+th{scroll-snap-align:start;scroll-margin-left:44px}
+    .yeartable .notecell{width:210px;cursor:pointer}
+    .yeartable th.notecell{scroll-snap-align:end}
+    .ynote{font-size:.7rem;transition:opacity .2s}
+    .yeartable th.notecell{transition:color .2s}
+    #yearGrid:not(.swiped) .ynote{opacity:.4;font-weight:500;-webkit-line-clamp:2}
+    #yearGrid:not(.swiped) th.notecell{color:transparent}
+  }
   .yhob{display:inline-block;width:6px;height:6px;border-radius:50%;background:#b0b0b0;margin-top:1px}
   .yhob+.yhob,.ydot+.yhobs{margin-left:3px}
   .yhobs::after{content:'';position:absolute;left:0;right:0;bottom:0;height:50%}
@@ -255,8 +270,8 @@
 <script src="kids.js?v=17"></script>
 <script src="events.js?v=16"></script>
 <script src="week.js?v=16"></script>
-<script src="notes.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="notes.js?v=20"></script>
+<script src="app.js?v=20"></script>
 <script src="tip.js?v=18"></script>
 <script src="agenda.js?v=19"></script>
 <script>

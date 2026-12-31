@@ -107,6 +107,32 @@ async function connect(code){
   await loadAll();
 }
 
+// De adminpagina vraagt een eigen code. De database kijkt die na; de code zelf staat niet in deze bestanden.
+let adminOpen = false; // blijft open tot de app opnieuw geladen wordt
+
+function openAdminLock(){
+  if(!configured){ toast('Nog niet verbonden.'); return; }
+  $('hobbySheet').innerHTML = `
+    <h2>Admin</h2>
+    <p class="sub" id="adminMsg">Vul de toegangscode in.</p>
+    <form id="adminForm">
+      <div class="field"><label for="adminCode">Toegangscode</label><input type="text" id="adminCode" class="pin" inputmode="numeric" autocomplete="off" maxlength="12"></div>
+      <div class="rowbtns"><button type="button" class="btn ghost" id="adminCancel">Sluiten</button><button type="submit" class="btn primary">Openen</button></div>
+    </form>`;
+  $('adminCancel').addEventListener('click', ()=>closeSheet('hobbySheetBackdrop'));
+  $('adminForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const { data, error } = await supa.rpc('kidscorner_admin_ok', { code: $('adminCode').value.trim() });
+    if(error){ console.error(error); $('adminMsg').textContent = 'Geen verbinding. Probeer opnieuw.'; return; }
+    if(!data){ $('adminMsg').textContent = 'Deze code klopt niet. Probeer opnieuw.'; $('adminCode').value = ''; $('adminCode').focus(); return; }
+    adminOpen = true;
+    closeSheet('hobbySheetBackdrop');
+    setView('admin');
+  });
+  openSheetEl('hobbySheetBackdrop');
+  $('adminCode').focus();
+}
+
 async function initSupabase(){
   if(!window.SUPABASE_URL || window.SUPABASE_URL.startsWith('REPLACE_')){ setStatus('Nog niet gekoppeld aan een database.'); return; }
   const code = readCode();
@@ -159,27 +185,28 @@ function renderYearGrid(){
       cells += `<td class="${cls}" data-date="${key}"${style}><span class="ynum">${d.getDate()}${d.getDate() === 1 ? ' ' + shortMonth(d) : ''}</span><span class="ydotrow">${pk ? `<span class="ydot" style="background:${pk.color}"></span>` : ''}${dayDots(eventsOn(key), hobbiesOn(key))}</span></td>`;
       d.setDate(d.getDate()+1);
     }
-    html += `<tr data-week="${monday}"><td class="monthcell${newMonth ? ' mtop' : ''}">${monthLabel}${weekNotes[monday] ? '<i class="nmark" aria-label="Er is een opmerking">💬</i>' : ''}</td>${cells}${noteCell(monday, newMonth ? 'mtop' : '')}</tr>`;
+    html += `<tr data-week="${monday}"><td class="monthcell${newMonth ? ' mtop' : ''}">${monthLabel}</td>${cells}${noteCell(monday, newMonth ? 'mtop' : '')}</tr>`;
   }
   html += '</tbody></table>';
   if(html === renderYearGrid.last) return;
   renderYearGrid.last = html;
   // Rijen met hobby's zijn hoger: houd dezelfde week op dezelfde plaats, ook als er hobby's bijkomen.
-  const top = grid.scrollTop;
+  const top = grid.scrollTop, side = grid.scrollLeft;
   const week = grid.offsetParent && topWeek();
   const rowTop = () => { const r = grid.querySelector(`tr[data-week="${fmt(week)}"]`); return r ? r.getBoundingClientRect().top : null; };
   const before = week ? rowTop() : null;
   grid.innerHTML = html;
   grid.scrollTop = top;
+  grid.scrollLeft = side;
   const after = week ? rowTop() : null;
   if(before !== null && after !== null) grid.scrollTop += after - before;
 }
 
 function onYearClick(e){
   const note = e.target.closest('td.notecell');
-  if(note){ if(!e.target.closest('textarea')) editNote(note); return; }
+  if(note){ if(phoneNotes.matches) openNotePopup(note.dataset.note); else if(!e.target.closest('textarea')) editNote(note); return; }
   const left = e.target.closest('td.monthcell');
-  if(left){ const n = left.parentNode.querySelector('.notecell'); if(!n.offsetWidth) openNotePopup(n.dataset.note); return; }
+  if(left){ if(phoneNotes.matches) openNotePopup(left.parentNode.dataset.week); return; }
   const td = e.target.closest('td.ycell');
   if(!td) return;
   const key = td.getAttribute('data-date');
@@ -211,6 +238,7 @@ function updateYearLabel(){
 }
 
 function onYearScroll(){
+  $('yearGrid').classList.toggle('swiped', $('yearGrid').scrollLeft > 60);
   if(currentView !== 'year' || onYearScroll.busy) return;
   onYearScroll.busy = true;
   requestAnimationFrame(()=>{
@@ -350,61 +378,61 @@ async function clearPickup(key){
 function openPeopleSheet(){ if(!configured){ toast('Nog niet verbonden.'); return; } renderPeopleSheet(); openSheetEl('peopleSheetBackdrop'); }
 
 function renderPeopleSheet(){
-  const sheet = $('peopleSheet');
-  sheet.innerHTML = `
+  $('peopleSheet').innerHTML = `
     <div class="closebar"><span></span></div>
     <h2>Personen beheren</h2>
-    <p class="sub">Namen en kleuren van wie kan ophalen.</p>
-    <div id="peopleList"></div>
-    <div class="field" style="margin-top:14px">
-      <label>Nieuwe persoon</label>
-      <input type="text" id="newPersonName" placeholder="bv. Oma Lut">
-      <div class="swatches" id="newPersonSwatches"></div>
-    </div>
-    <div class="rowbtns">
-      <button class="btn ghost" id="btnClosePeople">Sluiten</button>
-      <button class="btn primary" id="btnAddPerson">Toevoegen</button>
-    </div>
-  `;
-  const list = $('peopleList');
-  if(!people.length) list.innerHTML = '<div class="empty">Nog geen personen.</div>';
-  else list.innerHTML = people.map(p => `
-    <div class="people-manage-row" data-pid="${p.id}">
-      <span class="dot" style="background:${p.color};width:16px;height:16px"></span>
-      <span class="pname">${escapeHtml(p.name)}</span>
-      <button class="mini" data-action="del" data-pid="${p.id}">verwijderen</button>
-    </div>`).join('');
-
-  list.querySelectorAll('[data-action=del]').forEach(btn=>{
-    btn.addEventListener('click', async ()=>{
-      const { error } = await supa.from('kidscorner_people').delete().eq('id', btn.getAttribute('data-pid'));
-      if(error){ toast('Verwijderen mislukt.'); return; }
-      toast('Verwijderd.'); await loadPeople(); renderPeopleSheet();
-    });
-  });
-
-  let chosenColor = PALETTE[people.length % PALETTE.length];
-  const sw = $('newPersonSwatches');
-  sw.innerHTML = PALETTE.map(c=>`<span class="swatch ${c===chosenColor?'sel':''}" data-color="${c}" style="background:${c}"></span>`).join('');
-  sw.querySelectorAll('.swatch').forEach(s=>{
-    s.addEventListener('click', ()=>{
-      chosenColor = s.getAttribute('data-color');
-      sw.querySelectorAll('.swatch').forEach(x=>x.classList.remove('sel'));
-      s.classList.add('sel');
-    });
-  });
-
+    <p class="sub">Wie kan ophalen. Tik op een naam om die aan te passen of te verwijderen.</p>
+    ${people.length ? people.map(p => `<button type="button" class="people-manage-row" data-pid="${escapeHtml(p.id)}">
+      <span class="dot" style="background:${escapeHtml(p.color)};width:18px;height:18px"></span>
+      <span class="pname">${escapeHtml(p.name)}</span><span class="mini">aanpassen</span></button>`).join('') : '<div class="empty">Nog geen personen.</div>'}
+    <button type="button" class="btn ghost addkid" id="btnAddPerson">+ Persoon toevoegen</button>
+    <div class="rowbtns"><button type="button" class="btn ghost" id="btnClosePeople">Sluiten</button></div>`;
+  $('peopleSheet').querySelectorAll('[data-pid]').forEach(b => b.addEventListener('click', ()=>renderPersonForm(b.dataset.pid)));
+  $('btnAddPerson').addEventListener('click', ()=>renderPersonForm(null));
   $('btnClosePeople').addEventListener('click', ()=>closeSheet('peopleSheetBackdrop'));
-  $('btnAddPerson').addEventListener('click', async ()=>{
-    const name = $('newPersonName').value.trim();
+}
+
+function renderPersonForm(id){
+  const p = people.find(x => x.id === id) || { name:'', color: PALETTE.find(c => !people.some(x => x.color === c)) || PALETTE[0] };
+  let color = p.color;
+  $('peopleSheet').innerHTML = `
+    <div class="closebar"><span></span></div>
+    <h2>${id ? 'Persoon aanpassen' : 'Persoon toevoegen'}</h2>
+    <p class="sub">${id ? 'Een nieuwe naam of kleur geldt ook voor de ophalingen die al gepland zijn.' : 'Wie kan ophalen.'}</p>
+    <div class="field"><label for="personName">Naam</label><input type="text" id="personName" maxlength="40" value="${escapeHtml(p.name)}"></div>
+    <div class="field"><label>Kleur</label><div class="swatches" id="personSwatches">${PALETTE.map(c => `<button type="button" class="swatch" data-color="${c}" aria-label="Kleur ${c}" style="background:${c}"></button>`).join('')}
+      <label class="owncolor">Eigen kleur <input type="color" id="personColor" value="${escapeHtml(color)}"></label></div></div>
+    <div class="rowbtns"><button type="button" class="btn ghost" id="personBack">Terug</button><button type="button" class="btn primary" id="personSave">Opslaan</button></div>
+    ${id ? '<div class="rowbtns"><button type="button" class="btn ghost" id="personDelete">Persoon verwijderen</button></div>' : ''}`;
+  const show = () => {
+    $('personSwatches').querySelectorAll('.swatch').forEach(s => s.classList.toggle('sel', s.dataset.color === color));
+    $('personColor').value = color;
+  };
+  show();
+  $('personSwatches').addEventListener('click', e=>{ const c = e.target.dataset.color; if(c){ color = c; show(); } });
+  $('personColor').addEventListener('input', e=>{ color = e.target.value; show(); });
+  $('personBack').addEventListener('click', renderPeopleSheet);
+
+  const finish = async (request, message) => {
+    const { error } = await request;
+    if(error){ console.error(error); toast('Opslaan mislukt.'); return; }
+    toast(message);
+    await Promise.all([loadPeople(), loadPickups()]);
+    renderPeopleSheet();
+  };
+  $('personSave').addEventListener('click', ()=>{
+    const name = $('personName').value.trim();
     if(!name){ toast('Vul een naam in.'); return; }
-    const id = 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-    const { error } = await supa.from('kidscorner_people').insert({ id, name, color: chosenColor });
-    if(error){ toast('Toevoegen mislukt.'); return; }
-    toast('Toegevoegd.');
-    $('newPersonName').value = '';
-    await loadPeople(); renderPeopleSheet();
+    if(people.some(x => x.id !== id && x.name.toLowerCase() === name.toLowerCase())){ toast('Die naam bestaat al.'); return; }
+    if(!id){ finish(supa.from('kidscorner_people').insert({ id: newId('p_'), name, color }), 'Toegevoegd.'); return; }
+    // Naam en kleur staan ook bij elke geplande ophaling; die gaan mee.
+    const save = async () => {
+      const r = await supa.from('kidscorner_people').update({ name, color }).eq('id', id);
+      return r.error ? r : supa.from('kidscorner_pickups').update({ person_name: name, color }).eq('person_id', id);
+    };
+    finish(save(), 'Opgeslagen.');
   });
+  if(id) armDelete($('personDelete'), 'Zeker? Geplande ophalingen blijven staan', ()=>finish(supa.from('kidscorner_people').delete().eq('id', id), 'Verwijderd.'));
 }
 
 // ---------- vacation management ----------
@@ -508,7 +536,7 @@ $('viewWeekBtn').addEventListener('click', ()=>{ if(currentView==='week') goToda
 $('viewYearBtn').addEventListener('click', ()=>setView('year'));
 $('viewKidsBtn').addEventListener('click', ()=>setView('kids'));
 // Nog eens op Admin tikken brengt je terug naar de kalender.
-$('viewAdminBtn').addEventListener('click', ()=>setView(currentView==='admin' ? 'year' : 'admin'));
+$('viewAdminBtn').addEventListener('click', ()=>{ if(currentView==='admin') setView('year'); else if(adminOpen) setView('admin'); else openAdminLock(); });
 $('kidsView').addEventListener('click', onKidsClick);
 $('btnPeople').addEventListener('click', openPeopleSheet);
 $('btnVacation').addEventListener('click', openVacationSheet);
