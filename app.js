@@ -108,9 +108,17 @@ async function connect(code){
 }
 
 // De adminpagina vraagt een eigen code. De database kijkt die na; de code zelf staat niet in deze bestanden.
-let adminOpen = false; // blijft open tot de app opnieuw geladen wordt
+let adminCode = null; // enkel in het geheugen; vervalt na tien minuten of als de app opnieuw geladen wordt
 
-function openAdminLock(){
+function lockAdmin(){
+  adminCode = null;
+  rrn = null;
+  if($('rrnForm')){ $('hobbySheet').innerHTML = ''; closeSheet('hobbySheetBackdrop'); }
+  if(currentView==='admin') setView('year');
+  if(currentView==='kids') renderKids();
+}
+
+function openAdminLock(then){
   if(!configured){ toast('Nog niet verbonden.'); return; }
   $('hobbySheet').innerHTML = `
     <h2>Admin</h2>
@@ -122,12 +130,16 @@ function openAdminLock(){
   $('adminCancel').addEventListener('click', ()=>closeSheet('hobbySheetBackdrop'));
   $('adminForm').addEventListener('submit', async e=>{
     e.preventDefault();
-    const { data, error } = await supa.rpc('kidscorner_admin_ok', { code: $('adminCode').value.trim() });
+    const code = $('adminCode').value.trim();
+    if(!code) return;
+    const { data, error } = await supa.rpc('kidscorner_admin_ok', { code });
     if(error){ console.error(error); $('adminMsg').textContent = 'Geen verbinding. Probeer opnieuw.'; return; }
+    if(data === null){ $('adminMsg').textContent = 'Te veel foute pogingen. Probeer over een uur opnieuw.'; return; }
     if(!data){ $('adminMsg').textContent = 'Deze code klopt niet. Probeer opnieuw.'; $('adminCode').value = ''; $('adminCode').focus(); return; }
-    adminOpen = true;
+    adminCode = code;
+    setTimeout(lockAdmin, 10*60*1000);
     closeSheet('hobbySheetBackdrop');
-    setView('admin');
+    then();
   });
   openSheetEl('hobbySheetBackdrop');
   $('adminCode').focus();
@@ -536,7 +548,7 @@ $('viewWeekBtn').addEventListener('click', ()=>{ if(currentView==='week') goToda
 $('viewYearBtn').addEventListener('click', ()=>setView('year'));
 $('viewKidsBtn').addEventListener('click', ()=>setView('kids'));
 // Nog eens op Admin tikken brengt je terug naar de kalender.
-$('viewAdminBtn').addEventListener('click', ()=>{ if(currentView==='admin') setView('year'); else if(adminOpen) setView('admin'); else openAdminLock(); });
+$('viewAdminBtn').addEventListener('click', ()=>{ if(currentView==='admin') setView('year'); else if(adminCode) setView('admin'); else openAdminLock(()=>setView('admin')); });
 $('kidsView').addEventListener('click', onKidsClick);
 $('btnPeople').addEventListener('click', openPeopleSheet);
 $('btnVacation').addEventListener('click', openVacationSheet);
