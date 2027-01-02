@@ -178,6 +178,7 @@
   .agcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
   .agcard h3{margin:0;font-size:.95rem}
   .agcard .sub{margin:2px 0 10px}
+  .agcard .agwhere{margin-top:14px}
   a.pchip{text-decoration:none;color:var(--ink)}
   .evrow{display:block;width:100%;text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
   .hobinfo .evedit{text-decoration:underline;font-size:.72rem}
@@ -208,6 +209,16 @@
   .hobrow span{display:block;font-size:.76rem;color:var(--sub)}
   .addhob,.addkid{width:100%;margin-top:10px}
   .rrnrow{display:flex;align-items:center;gap:12px;margin-top:10px}
+  .idside{margin-bottom:16px}
+  .idside h3{margin:0 0 6px;font-size:.9rem}
+  .idphoto{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);cursor:zoom-in}
+  .idphoto img{display:block;width:100%;max-height:34vh;object-fit:contain}
+  .idactions{display:flex;align-items:center;gap:14px;margin-top:8px}
+  .idactions input{position:absolute;width:1px;height:1px;opacity:0}
+  .idzoom{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+  .idzoom.hidden{display:none}
+  .idzoom img{max-width:100%;min-height:0;flex:0 1 auto;object-fit:contain}
+  .idzoom .btn{flex:none;padding:10px 24px}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .two .field{min-width:0}
 </style>
@@ -259,6 +270,8 @@
 <div class="sheet-backdrop hidden" id="eventSheetBackdrop"><div class="sheet" id="eventSheet"></div></div>
 
 <div class="sheet-backdrop hidden" id="codeSheetBackdrop"><div class="sheet" id="codeSheet"></div></div>
+<div class="sheet-backdrop hidden" id="idSheetBackdrop"><div class="sheet" id="idSheet"></div></div>
+<div class="idzoom hidden" id="idZoom"></div>
 <div class="sheet-backdrop hidden" id="agendaSheetBackdrop"><div class="sheet" id="agendaSheet"></div></div>
 
 <div class="toast" id="toast"></div>
@@ -269,14 +282,15 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="config.js?v=4"></script>
-<script src="kids.js?v=21"></script>
+<script src="kids.js?v=23"></script>
 <script src="rrn.js?v=21"></script>
 <script src="events.js?v=16"></script>
 <script src="week.js?v=16"></script>
 <script src="notes.js?v=20"></script>
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 <script src="tip.js?v=18"></script>
-<script src="agenda.js?v=19"></script>
+<script src="agenda.js?v=23"></script>
+<script src="idcard.js?v=23"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));

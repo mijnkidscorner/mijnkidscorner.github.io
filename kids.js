@@ -136,6 +136,7 @@ function renderKids(){
           ${period ? `<span>${escapeHtml(period)}</span>` : ''}${h.note ? `<span>${escapeHtml(h.note)}</span>` : ''}</button>`;
       }).join('')}
       ${rrnButton(k.id)}
+      <button type="button" class="btn ghost addhob" data-idcard="${escapeHtml(k.id)}">🪪 Identiteitskaart</button>
       <button type="button" class="btn ghost addhob" data-addhobby="${escapeHtml(k.id)}">+ Hobby toevoegen</button>
     </section>`;
   }).join('') + `<button type="button" class="btn ghost addkid" data-addkid="1">+ Persoon toevoegen</button>`;
@@ -148,6 +149,7 @@ function onKidsClick(e){
   if(!configured){ toast('Nog niet verbonden.'); return; }
   if(b.dataset.addkid) openKidSheet(null);
   else if(b.dataset.kid) openKidSheet(b.dataset.kid);
+  else if(b.dataset.idcard) openIdCard(b.dataset.idcard);
   else if(b.dataset.rrn) copyRrn(b.dataset.rrn);
   else if(b.dataset.rrnedit) editRrn(b.dataset.rrnedit);
   else if(b.dataset.addhobby) openHobbySheet(b.dataset.addhobby, null);

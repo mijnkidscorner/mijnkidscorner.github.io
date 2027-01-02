@@ -113,6 +113,7 @@ let adminCode = null; // enkel in het geheugen; vervalt na tien minuten of als d
 function lockAdmin(){
   adminCode = null;
   rrn = null;
+  closeIdCard();
   if($('rrnForm')){ $('hobbySheet').innerHTML = ''; closeSheet('hobbySheetBackdrop'); }
   if(currentView==='admin') setView('year');
   if(currentView==='kids') renderKids();
